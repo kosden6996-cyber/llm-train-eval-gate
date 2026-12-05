@@ -1,0 +1,13 @@
+{
+  "seed": 7,
+  "length": 240,
+  "temperature": 0.8,
+  "top_k": 20,
+  "prompts": ["ROMEO:\n", "First Citizen:\n", "KING RICHARD III:\n", "Nurse:\n", "LUCIO:\nI pray you, sir, "],
+  "thresholds": {
+    "min_distinct_4gram": 0.55,
+    "max_char_run": 6,
+    "min_real_word_rate": 0.55,
+    "min_line_break_share": 0.8
+  }
+}

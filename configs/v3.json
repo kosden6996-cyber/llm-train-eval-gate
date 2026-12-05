@@ -1,0 +1,6 @@
+{
+  "version": "v3",
+  "description": "Same as v2 with a 15x learning rate and no warmup (a typical tuning mistake)",
+  "model": { "n_layer": 4, "n_head": 4, "n_embd": 128, "block_size": 128, "dropout": 0.1 },
+  "train": { "steps": 900, "batch_size": 32, "lr": 0.03, "warmup": 1, "weight_decay": 0.1, "eval_every": 150, "seed": 1 }
+}

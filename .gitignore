@@ -1,0 +1,6 @@
+__pycache__/
+runs/
+results/
+data/input.txt
+.venv/
+*.pt

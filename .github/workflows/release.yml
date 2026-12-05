@@ -1,0 +1,58 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-gate:
+    name: Train v1-v3 from scratch, evaluate, gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python release.py
+      - name: Keep evaluation reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-results
+          path: |
+            results/
+            runs/*/train.json
+            runs/*/eval.json
+            runs/*/gate.json
+          retention-days: 30
+
+  finetune-smoke:
+    name: Fine-tuning scripts smoke test (LoRA SFT, then DPO, tiny model on CPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements-finetune.txt
+      - name: SFT with LoRA, merge
+        run: >
+          python finetune/sft_lora.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5
+          --data data/sft_sample.jsonl --out runs/sft --max-steps 2 --batch-size 2 --merge
+      - name: DPO on the merged SFT model
+        run: >
+          python finetune/dpo.py --model runs/sft-merged
+          --data data/dpo_sample.jsonl --out runs/dpo --max-steps 2 --batch-size 2
