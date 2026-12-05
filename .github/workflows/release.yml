@@ -24,6 +24,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install numpy==2.1.3
       - run: python release.py
       - name: Keep evaluation reports
         if: ${{ !cancelled() }}
@@ -50,7 +51,7 @@ jobs:
       - run: pip install -r requirements-finetune.txt
       - name: SFT with LoRA, merge
         run: >
-          python finetune/sft_lora.py --model trl-internal-testing/tiny-Qwen2ForCausalLM-2.5
+          python finetune/sft_lora.py --model hf-internal-testing/tiny-random-LlamaForCausalLM
           --data data/sft_sample.jsonl --out runs/sft --max-steps 2 --batch-size 2 --merge
       - name: DPO on the merged SFT model
         run: >

@@ -49,6 +49,17 @@ class GPT(nn.Module):
         self.head.weight = self.tok.weight  # weight tying
         causal = torch.triu(torch.ones(c.block_size, c.block_size, dtype=torch.bool), diagonal=1)
         self.register_buffer("causal", causal, persistent=False)
+        # Small initial weights: with the default N(0, 1) embedding and tied output
+        # layer the first logits are huge and the starting loss is ~60 instead of
+        # ln(vocab) ~ 4.2, which wastes the first part of training.
+        self.apply(self._init_weights)
+
+    @staticmethod
+    def _init_weights(module):
+        if isinstance(module, (nn.Linear, nn.Embedding)):
+            nn.init.normal_(module.weight, mean=0.0, std=0.02)
+        if isinstance(module, nn.Linear) and module.bias is not None:
+            nn.init.zeros_(module.bias)
 
     def forward(self, idx, targets=None):
         _, t = idx.shape
